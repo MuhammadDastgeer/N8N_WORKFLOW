@@ -1,0 +1,303 @@
+{
+  "name": "voice and image",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        208,
+        256
+      ],
+      "id": "58ccfcb2-4617-440e-a494-8a5c2435b25e",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        144,
+        464
+      ],
+      "id": "9de5cc39-eb4e-431f-93c0-16c9beb1bcef",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "HUyHdtdvJrCqNRl9",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "prompt": "={{ $json.body.prompt }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        160,
+        624
+      ],
+      "id": "9037f257-fb99-421c-a012-e82ba8d21ba2",
+      "name": "Generate an image",
+      "credentials": {
+        "openAiApi": {
+          "id": "HUyHdtdvJrCqNRl9",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "Generate_audio",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -256,
+        256
+      ],
+      "id": "9189f9b7-05e2-4e3d-a5b5-e8585f93452d",
+      "name": "Generate audio1",
+      "webhookId": "406d619b-7dee-457b-88b7-5b0821e2800a"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        656,
+        256
+      ],
+      "id": "a6b2a829-af2d-4038-bc86-a95d8220b105",
+      "name": "Generate audio2"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "Generate_image",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -64,
+        624
+      ],
+      "id": "87ba591d-6663-4745-a344-4fa38adbb2a6",
+      "name": "Generate an image2",
+      "webhookId": "406d619b-7dee-457b-88b7-5b0821e2800a"
+    },
+    {
+      "parameters": {
+        "respondWith": "binary",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        368,
+        624
+      ],
+      "id": "30da24d5-9930-4820-bf7b-4e87114068d8",
+      "name": "Generate an image1"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "translate",
+        "binaryPropertyName": "audio",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        16,
+        256
+      ],
+      "id": "7d9ef6f1-ae30-47b4-9e48-eda0c33e91f6",
+      "name": "Translate a recording",
+      "credentials": {
+        "openAiApi": {
+          "id": "HUyHdtdvJrCqNRl9",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "input": "={{ $json.body.prompt }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        624,
+        448
+      ],
+      "id": "1167b2a6-e460-4cd3-82b0-6265d058a11a",
+      "name": "Generate audio",
+      "credentials": {
+        "openAiApi": {
+          "id": "HUyHdtdvJrCqNRl9",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "binary",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        832,
+        448
+      ],
+      "id": "b82ef00c-1cbc-45b3-8aee-a5fddff984e2",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "text_to_voice",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        416,
+        448
+      ],
+      "id": "8283ccd8-4ac6-4694-b3b4-21963c3afd55",
+      "name": "text to voice",
+      "webhookId": "d50f49f8-5fe2-4842-a545-14150ca087e9"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Generate audio2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate an image": {
+      "main": [
+        [
+          {
+            "node": "Generate an image1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate audio1": {
+      "main": [
+        [
+          {
+            "node": "Translate a recording",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate an image2": {
+      "main": [
+        [
+          {
+            "node": "Generate an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Translate a recording": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate audio": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "text to voice": {
+      "main": [
+        [
+          {
+            "node": "Generate audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "d9ab9007-2b5f-4858-9d1e-9b4f14d8bebd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "db686edd45a25c64c818dc201c78f72f0f51c67f96b18f78efe763db4bf7ccdc"
+  },
+  "id": "6BZNVwytNIv6RiAv",
+  "tags": []
+}

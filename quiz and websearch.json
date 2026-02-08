@@ -1,0 +1,390 @@
+{
+  "name": "quiz and websearch",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=\n{{ $('Webhook').item.json.body.prompt }}\nTum ek AI classifier + responder ho.\n\nRules:\n1) User ke question ko analyze karo.\n2) output number 2 ho  = {{ $json.text }} hoga.\n3) Agar output number = 2 ho, to:\n   - Reply hamesha QUIZ FORMAT me do\n   - Aur quiz ka FORMAT bhi explain karo\n\nQuiz Format Rules:\n- Har question ke 4 options hon (A, B, C, D)\n- Last me Answer Key bhi ho\n\nResponse Structure (jab output = 1 ho):\n\nSection 1: Quiz\nQ1. Question?\nA) Option\nB) Option\nC) Option\nD) Option\n\n(isi tarah Q2–Q5)\n\nSection 2: Answer Key\nQ1: A\nQ2: B\nQ3: C\nQ4: D\nQ5: A\n\nSection 3: Quiz Format Explanation\n- Type: Multiple Choice Questions (MCQs)\n- Options per question: 4\n- Correct answers last me diye gaye hain\n\n\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        336,
+        208
+      ],
+      "id": "9184a953-a71c-4619-b609-287eb493a9d9",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "numberInputs": 3,
+        "rules": {
+          "rule": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "fcfbe2fa-c05e-4649-8753-f92d59265cf5",
+                    "leftValue": "={{ $json.text }}",
+                    "rightValue": "1",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "modelIndex": 2,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "44bf20e4-7ec5-4397-a438-30905e728d71",
+                    "leftValue": "={{ $json.text }}",
+                    "rightValue": "2",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "modelIndex": 3,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "793bcc9b-3dd1-4ffb-afa5-e472d3be9cdf",
+                    "leftValue": "={{ $json.text }}",
+                    "rightValue": "3",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.modelSelector",
+      "typeVersion": 1,
+      "position": [
+        80,
+        432
+      ],
+      "id": "f7a9e15f-159c-440c-aef0-3482fb4f6ccb",
+      "name": "Model Selector"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "= {{ $('Webhook').item.json.body.message }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        480,
+        576
+      ],
+      "id": "056d0dba-f3a9-40bb-a214-b10f4d22c2d1",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.prompt }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "Output:\n1 → If the question requires a web search\n2 →  If the question requires a quiz\n\nOnly output one number: 1, 2\nDo not include any explanation or extra text.\n"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        -176,
+        208
+      ],
+      "id": "59b1d1e3-e5a6-4e68-9e9e-5710cea8a693",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5.2",
+          "mode": "list",
+          "cachedResultName": "gpt-5.2"
+        },
+        "builtInTools": {
+          "webSearch": {
+            "searchContextSize": "high"
+          }
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -32,
+        672
+      ],
+      "id": "ba358151-4362-4be2-9f26-9445ba75432d",
+      "name": "web",
+      "credentials": {
+        "openAiApi": {
+          "id": "HUyHdtdvJrCqNRl9",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        768,
+        208
+      ],
+      "id": "f68ad84f-1c6b-45b7-9cab-a16f050c71c7",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -256,
+        416
+      ],
+      "id": "066fe857-bc3b-417d-927c-becc9006a57a",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "HUyHdtdvJrCqNRl9",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "web_quiz",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -432,
+        208
+      ],
+      "id": "d0da253b-e83d-4bd1-85ed-c53fd9a07a6c",
+      "name": "Webhook",
+      "webhookId": "04e40a59-a0c4-4024-9890-3d8502ddf034"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5.2",
+          "mode": "list",
+          "cachedResultName": "gpt-5.2"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        160,
+        688
+      ],
+      "id": "ab0e77df-af77-4649-bd9a-a747b2534288",
+      "name": "quiz",
+      "credentials": {
+        "openAiApi": {
+          "id": "HUyHdtdvJrCqNRl9",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        336,
+        688
+      ],
+      "id": "bc28e2c9-1a43-42bf-8cd2-9e43c4924f35",
+      "name": "Deep Search",
+      "credentials": {
+        "openAiApi": {
+          "id": "HUyHdtdvJrCqNRl9",
+          "name": "OpenAi account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Model Selector": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "web": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Model Selector",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "quiz": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Model Selector",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Deep Search": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Model Selector",
+            "type": "ai_languageModel",
+            "index": 2
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "f84d2d48-b876-45db-8a16-eb923d3f7dbe",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "db686edd45a25c64c818dc201c78f72f0f51c67f96b18f78efe763db4bf7ccdc"
+  },
+  "id": "8gPF3c1c9wj5moil",
+  "tags": []
+}
